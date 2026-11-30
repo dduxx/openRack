@@ -18,6 +18,7 @@ DGS_1024D_MOUNTING_DISTANCE_BETWEEN_HOLES = 20;
 DGS_1024D_MOUNTING_BOTTOM_OFFSET = (RACK_UNIT - DGS_1024D_MOUNTING_DISTANCE_BETWEEN_HOLES) / 2;
 
 PI_SIDE_EAR_WIDTH = 155;
+PI_EAR_DEPTH = 50;
 
 EAR_WIDTH = PI_SLED == EAR_TYPE ? PI_SIDE_EAR_WIDTH :
     PI_SLED != "NONE" ? NINETEEN_INCH_STANDARD_WIDTH - PI_SIDE_EAR_WIDTH - DGS_1024D_WIDTH :
@@ -27,10 +28,7 @@ IS_LEFT_EAR = EAR_TYPE == "LEFT";
 
 PI_PANEL_SKIP_HOLES = [1];
 
-PI_RACK_Z_OFFSET = FACEPLATE__PLATE_THICKNESS;
-
-PI_RACK_SUPPORT_WIDTH = 45;
-PI_RACK_SUPPORT_DEPTH = 20;
+PI_RACK_Z_OFFSET = 3;
 
 PI_RACK_RETENTION_NUT_WIDTH = 10;
 PI_RACK_RETENTION_NUT_DEPTH = 6;
@@ -40,7 +38,7 @@ difference() {
     union() {
         rack_ear(
             width = EAR_WIDTH,
-            ear_depth = 80,
+            ear_depth = PI_EAR_DEPTH,
             is_left_ear = IS_LEFT_EAR,
             rack_units = 1,
             thickness = FACEPLATE__PLATE_THICKNESS,
@@ -72,6 +70,18 @@ difference() {
     }
 
     if (PI_SLED == EAR_TYPE) {
+        bottom_support_sled_allowance = FACEPLATE__PLATE_THICKNESS - PI_RACK_Z_OFFSET;
+
+        back(FACEPLATE__PLATE_THICKNESS) {
+            up(FACEPLATE__PLATE_THICKNESS - bottom_support_sled_allowance) {
+                cube([
+                    EAR_WIDTH - FACEPLATE__PLATE_THICKNESS,
+                    PI_EAR_DEPTH - FACEPLATE__PLATE_THICKNESS,
+                    bottom_support_sled_allowance,
+                ]);
+            }
+        }
+
         right(EAR_WIDTH / 2) up((PI_SLED__FRONT_HEIGHT / 2) + PI_RACK_Z_OFFSET) {
             pi_sled_mount_negative(depth = FACEPLATE__PLATE_THICKNESS);
             back(FACEPLATE__PLATE_THICKNESS) {
