@@ -71,14 +71,17 @@ difference() {
 
     if (PI_SLED == EAR_TYPE) {
         bottom_support_sled_allowance = FACEPLATE__PLATE_THICKNESS - PI_RACK_Z_OFFSET;
+        x_trans = PI_SLED != "RIGHT" ? 0 : FACEPLATE__PLATE_THICKNESS;
 
-        back(FACEPLATE__PLATE_THICKNESS) {
-            up(FACEPLATE__PLATE_THICKNESS - bottom_support_sled_allowance) {
-                cube([
-                    EAR_WIDTH - FACEPLATE__PLATE_THICKNESS,
-                    PI_EAR_DEPTH - FACEPLATE__PLATE_THICKNESS,
-                    bottom_support_sled_allowance,
-                ]);
+        right(x_trans) {
+            back(FACEPLATE__PLATE_THICKNESS) {
+                up(FACEPLATE__PLATE_THICKNESS - bottom_support_sled_allowance) {
+                    cube([
+                        EAR_WIDTH - FACEPLATE__PLATE_THICKNESS,
+                        PI_EAR_DEPTH - FACEPLATE__PLATE_THICKNESS,
+                        bottom_support_sled_allowance,
+                    ]);
+                }
             }
         }
 
