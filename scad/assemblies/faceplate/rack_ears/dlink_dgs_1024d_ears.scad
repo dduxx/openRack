@@ -98,7 +98,7 @@ difference() {
         up(DGS_1024D_MOUNTING_BOTTOM_OFFSET) {
             xrot(90) yrot(90) {
                 screw_slot(
-                    screw_rad = SCREWS__M4_RAD,
+                    screw_rad = SCREWS__M3_RAD,
                     slot_width = DGS_1024D_MOUNTING_SLOT_LENGTH,
                     total_length = FACEPLATE__PLATE_THICKNESS,
                     thread_buffer = 0.5
@@ -109,7 +109,7 @@ difference() {
         up(DGS_1024D_MOUNTING_BOTTOM_OFFSET + DGS_1024D_MOUNTING_DISTANCE_BETWEEN_HOLES) {
             xrot(90) yrot(90) {
                 screw_slot(
-                    screw_rad = SCREWS__M4_RAD,
+                    screw_rad = SCREWS__M3_RAD,
                     slot_width = DGS_1024D_MOUNTING_SLOT_LENGTH,
                     total_length = FACEPLATE__PLATE_THICKNESS,
                     thread_buffer = 0.5
