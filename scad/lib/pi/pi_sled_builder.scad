@@ -3,6 +3,7 @@ include <../fasteners/screws.scad>
 include <../fasteners/nuts.scad>
 include <../keystone/keystone.scad>
 include <../rack_units.scad>
+include <../utils/list.scad>
 
 PI_SLED__BASE_X = 60;
 PI_SLED__BASE_Y = 90;
@@ -11,7 +12,7 @@ PI_SLED__FILLET_RAD = 2;
 
 PI_SLED__FRONT_HEIGHT = 33;
 PI_SLED__FRONT_WING_WIDTH = 20;
-PI_SLED__FRONT__KEYSTONE_OFFSET = 3;
+PI_SLED__FRONT_WING_OPTION_OFFSET = 3;
 
 PI_SLED__VENT_WIDTH = 3.5;
 PI_SLED__VENT_SEPERATOR = 1.5;
@@ -29,7 +30,11 @@ PI_SLED__PORT_BUFFER = 2;
 
 PI_SLED__MOUNT_CUTOUT_BUFFER = 1.5;
 
-// Module: sled_base(pi_width, pi_depth, sled_width, sled_depth, thickness, rad, wing_width, front_height, keystone_offset, mount_rad, motherboard_standoffs, motherboard_standoff_y_offset, has_keystone_left, has_keystone_right, has_vents)
+PI_SLED__WING_TYPES = ["PASSTHROUGH", "KEYSTONE", "DEFAULT"];
+
+PI_SLED__PASSTHROUGH_RAD = 9;
+
+// Module: sled_base(pi_width, pi_depth, sled_width, sled_depth, thickness, rad, wing_width, wing_type_left, wing_type_right, front_height, wing_option_offset, mount_rad, motherboard_standoffs, motherboard_standoff_y_offset, has_vents)
 // Description: creates the base plate and front panel of a pi sled. includes an integrated mounting
 //   boss, optional keystone bays, optional vents, and optional motherboard standoffs.
 // Arguments:
@@ -43,17 +48,17 @@ PI_SLED__MOUNT_CUTOUT_BUFFER = 1.5;
 //   wing_width = the width of the front wings that extends to each side of the base plate. default
 //     is `PI_SLED__FRONT_WING_WIDTH`
 //   front_height = the height of the front panel. default is `PI_SLED__FRONT_HEIGHT`
-//   keystone_offset = the distance from the wing edge to the keystone bay. default is
-//     `PI_SLED__FRONT__KEYSTONE_OFFSET`
+//   wing_option_offset = the distance from the wing edge to the wing option. default is
+//     `PI_SLED__FRONT_WING_OPTION_OFFSET`
 //   mount_rad = the radius of the sled mounting boss. default is `PI_SLED__MOUNT_RAD`
 //   motherboard_standoffs = a list of [x, y] coordinates for the motherboard standoff pillars.
 //     default is `undef` (no standoffs)
 //   motherboard_standoff_y_offset = additional y offset applied to all standoff positions. default
 //     is 0
-//   has_keystone_left = if true, adds a keystone bay to the left side of the front panel. default
-//     is false
-//   has_keystone_right = if true, adds a keystone bay to the right side of the front panel. default
-//     is false
+//   wing_type_left = the type of the left front-panel wing. accepts "PASSTHROUGH", "KEYSTONE", or
+//     "DEFAULT". default is "DEFAULT"
+//   wing_type_right = the type of the right front-panel wing. accepts "PASSTHROUGH", "KEYSTONE", or
+//     "DEFAULT". default is "DEFAULT"
 //   has_vents = if true, adds vent slots to the front panel. default is false
 module sled_base(
     pi_width,
@@ -63,16 +68,19 @@ module sled_base(
     thickness = PI_SLED__BASE_THICKNESS,
     rad = PI_SLED__FILLET_RAD,
     wing_width = PI_SLED__FRONT_WING_WIDTH,
+    wing_type_left = "DEFAULT",
+    wing_type_right = "DEFAULT",
     front_height = PI_SLED__FRONT_HEIGHT,
-    keystone_offset = PI_SLED__FRONT__KEYSTONE_OFFSET,
+    wing_option_offset = PI_SLED__FRONT_WING_OPTION_OFFSET,
     mount_rad = PI_SLED__MOUNT_RAD,
     motherboard_standoffs = undef,
     motherboard_standoff_y_offset = 0,
-    has_keystone_left = false,
-    has_keystone_right = false,
     has_vents = false,
 ) {
     motherboard_standoff_x_offset = (sled_width - pi_width) / 2;
+
+    assert(contains(wing_type_left, PI_SLED__WING_TYPES));
+    assert(contains(wing_type_right, PI_SLED__WING_TYPES));
 
     right(wing_width) {
         union() {
@@ -136,21 +144,36 @@ module sled_base(
                     }
                 }
 
-                if (has_keystone_left) {
-                    left(wing_width - keystone_offset) {
+                if (wing_type_left == "KEYSTONE") {
+                    left(wing_width - wing_option_offset) {
                         up((front_height - KEYSTONE__OUTER_Z) / 2) {
                             keystone_negative();
                         }
                     }
+                } else if (wing_type_left == "PASSTHROUGH") {
+                    left(wing_width - PI_SLED__PASSTHROUGH_RAD - wing_option_offset) {
+                        up(front_height / 2) {
+                            _passthrough_negative(thickness);
+                        }
+                    }
                 }
 
-                if (has_keystone_right) {
+                if (wing_type_right == "KEYSTONE") {
                     right(
                         sled_width + wing_width -
-                            keystone_offset - KEYSTONE__OUTER_X
+                            wing_option_offset - KEYSTONE__OUTER_X
                     ) {
                         up((front_height - KEYSTONE__OUTER_Z) / 2) {
                             keystone_negative();
+                        }
+                    }
+                } else if (wing_type_right == "PASSTHROUGH") {
+                    right(
+                        sled_width + wing_width -
+                            wing_option_offset - PI_SLED__PASSTHROUGH_RAD
+                    ) {
+                        up(front_height / 2) {
+                            _passthrough_negative(thickness);
                         }
                     }
                 }
@@ -183,8 +206,8 @@ module sled_base(
                 }
             }
 
-            if (has_keystone_left) {
-                left(wing_width - keystone_offset) {
+            if (wing_type_left == "KEYSTONE") {
+                left(wing_width - wing_option_offset) {
                     back(KEYSTONE__OUTER_Y) {
                         up((front_height - KEYSTONE__OUTER_Z) / 2) {
                             yflip() {
@@ -195,10 +218,10 @@ module sled_base(
                 }
             }
 
-            if (has_keystone_right) {
+            if (wing_type_right == "KEYSTONE") {
                 right(
                     sled_width + wing_width -
-                        keystone_offset - KEYSTONE__OUTER_X
+                        wing_option_offset - KEYSTONE__OUTER_X
                 ) {
                     back(KEYSTONE__OUTER_Y) {
                         up((front_height - KEYSTONE__OUTER_Z) / 2) {
@@ -233,18 +256,63 @@ module pi_sled_mount_negative(
     rad = PI_SLED__FILLET_RAD,
     mount_hole_rad = SCREWS__M4_RAD,
     mount_rad = PI_SLED__MOUNT_RAD,
+    corner_support_width = 15,
+    corner_support_height = 2.5,
 ) {
-    cuboid(
-        [width, depth, height],
-        rounding = rad,
-        edges = [
-            BOTTOM + LEFT,
-            LEFT + TOP,
-            TOP + RIGHT,
-            RIGHT + BOTTOM,
-        ],
-        anchor = FRONT
-    );
+    difference() {
+        cuboid(
+            [width, depth, height],
+            rounding = rad,
+            edges = [
+                BOTTOM + LEFT,
+                LEFT + TOP,
+                TOP + RIGHT,
+                RIGHT + BOTTOM,
+            ],
+            anchor = FRONT
+        );
+
+        left(width / 2) down(height / 2) {
+            cuboid(
+                [corner_support_width, depth, corner_support_height],
+                rounding = rad,
+                edges = [
+                    TOP + RIGHT,
+                ],
+                anchor = FRONT + BOTTOM + LEFT
+            );
+        }
+        right(width / 2) down(height / 2) {
+            cuboid(
+                [corner_support_width, depth, corner_support_height],
+                rounding = rad,
+                edges = [
+                    TOP + LEFT,
+                ],
+                anchor = FRONT + BOTTOM + RIGHT
+            );
+        }
+        left(width / 2) up(height / 2) {
+            cuboid(
+                [corner_support_width, depth, corner_support_height],
+                rounding = rad,
+                edges = [
+                    BOTTOM + RIGHT,
+                ],
+                anchor = FRONT + TOP + LEFT
+            );
+        }
+        right(width / 2) up(height / 2) {
+            cuboid(
+                [corner_support_width, depth, corner_support_height],
+                rounding = rad,
+                edges = [
+                    BOTTOM + LEFT,
+                ],
+                anchor = FRONT + TOP + RIGHT
+            );
+        }
+    }
 
     back(depth) up((height / 2) + (mount_rad / 2)) {
         xrot(90) {
@@ -366,4 +434,12 @@ module _pi_io_cutout(x, y, z, rad = 0) {
             BOTTOM + LEFT,
         ]
     );
+}
+
+module _passthrough_negative(h) {
+    back(h) {
+        xrot(90) {
+            cylinder(h = h, r = PI_SLED__PASSTHROUGH_RAD);
+        }
+    }
 }

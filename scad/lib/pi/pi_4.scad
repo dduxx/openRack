@@ -18,7 +18,7 @@ PI_4__ETH_X_OFFSET = 45.75;
 
 PI_4__BOARD_THICKNESS = 1.5;
 
-// Module: pi_4_sled(sled_width, sled_depth, thickness, rad, wing_width, front_height, keystone_offset, mount_rad, motherboard_standoffs, motherboard_standoff_y_offset, has_keystone_left, has_keystone_right, has_vents)
+// Module: pi_4_sled(sled_width, sled_depth, thickness, rad, wing_width, front_height, wing_option_offset, mount_rad, motherboard_standoffs, motherboard_standoff_y_offset, wing_type_left, wing_type_right, has_vents)
 // Description: creates a sled for a raspberry pi 4. forwards to the shared `sled_base` with the
 //   pi 4 board dimensions and standoff positions, then adds usb and ethernet i/o cutouts to the
 //   front panel with a filleted frame around each port.
@@ -31,17 +31,17 @@ PI_4__BOARD_THICKNESS = 1.5;
 //   wing_width = the width of the front wings that extends to each side of the base plate. default
 //     is `PI_SLED__FRONT_WING_WIDTH`
 //   front_height = the height of the front panel. default is `PI_SLED__FRONT_HEIGHT`
-//   keystone_offset = the distance from the wing edge to the keystone bay. default is
-//     `PI_SLED__FRONT__KEYSTONE_OFFSET`
+//   wing_option_offset = the distance from the wing edge to the wing option. default is
+//     `PI_SLED__FRONT_WING_OPTION_OFFSET`
 //   mount_rad = the radius of the sled mounting boss. default is `PI_SLED__MOUNT_RAD`
 //   motherboard_standoffs = a list of [x, y] coordinates for the motherboard standoff pillars.
 //     default is `PI_4__HOLES`
 //   motherboard_standoff_y_offset = additional y offset applied to all standoff positions. default
 //     is 0
-//   has_keystone_left = if true, adds a keystone bay to the left side of the front panel. default
-//     is false
-//   has_keystone_right = if true, adds a keystone bay to the right side of the front panel. default
-//     is false
+//   wing_type_left = the type of the left front-panel wing. accepts "PASSTHROUGH", "KEYSTONE", or
+//     "DEFAULT". default is "DEFAULT"
+//   wing_type_right = the type of the right front-panel wing. accepts "PASSTHROUGH", "KEYSTONE", or
+//     "DEFAULT". default is "DEFAULT"
 //   has_vents = if true, adds vent slots to the front panel. default is false
 module pi_4_sled(
     sled_width = PI_SLED__BASE_X,
@@ -50,12 +50,12 @@ module pi_4_sled(
     rad = PI_SLED__FILLET_RAD,
     wing_width = PI_SLED__FRONT_WING_WIDTH,
     front_height = PI_SLED__FRONT_HEIGHT,
-    keystone_offset = PI_SLED__FRONT__KEYSTONE_OFFSET,
+    wing_option_offset = PI_SLED__FRONT_WING_OPTION_OFFSET,
     mount_rad = PI_SLED__MOUNT_RAD,
     motherboard_standoffs = PI_4__HOLES,
     motherboard_standoff_y_offset = 0,
-    has_keystone_left = false,
-    has_keystone_right = false,
+    wing_type_left = "DEFAULT",
+    wing_type_right = "DEFAULT",
     has_vents = false,
 ) {
     motherboard_standoff_x_offset = (sled_width - PI_4__WIDTH) / 2;
@@ -74,12 +74,12 @@ module pi_4_sled(
             rad = rad,
             wing_width = wing_width,
             front_height = front_height,
-            keystone_offset = keystone_offset,
+            wing_option_offset = wing_option_offset,
             mount_rad = mount_rad,
             motherboard_standoffs = motherboard_standoffs,
             motherboard_standoff_y_offset = motherboard_standoff_y_offset,
-            has_keystone_left = has_keystone_left,
-            has_keystone_right = has_keystone_right,
+            wing_type_left = wing_type_left,
+            wing_type_right = wing_type_right,
             has_vents = has_vents,
         );
 
